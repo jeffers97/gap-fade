@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gap Fade, tested honestly</title>
+<meta name="description" content="A trading strategy that turns $100,000 into $43.7 million or $12,660, depending on one assumption in the backtest.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23257de0'/%3E%3Cpath d='M6 10h8v12h12' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#14181d,#eef1f4);--soft:light-dark(#56606b,#a3adb8);--line:light-dark(#dfe3e8,#2a323b);--tint:light-dark(#f1f5fa,#182029);--a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624)}
+*{box-sizing:border-box;min-width:0;margin:0}[hidden]{display:none}.keep{white-space:nowrap}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,Arial,sans-serif;overflow-x:clip}
+section,footer{padding-block:clamp(36px,6vw,76px);padding-inline:max(5vw,18px)}
+section>*,footer>div{max-width:1080px;margin-inline:auto}
+section:nth-of-type(even){background:var(--tint)}
+h1,h2{font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(36px,6.4vw,68px)}h2{font-size:clamp(27px,3.8vw,40px)}
+h1+p,h2+p{margin-top:16px}p{max-width:660px;color:var(--soft)}section>p{margin-inline:0}
+section>div,section>h1,section>h2,section>p{width:100%}
+.wrap>p+p{margin-top:10px}strong{color:var(--ink)}
+a{color:var(--a);text-underline-offset:3px}:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+.chart{position:relative;margin-top:28px;touch-action:pan-y}
+svg{display:block;width:100%;overflow:visible}svg text{font:13px Archivo,Arial,sans-serif;fill:var(--soft)}
+svg .end{font-weight:700;font-size:15px;fill:var(--ink)}
+.grid{stroke:var(--line)}.zero{stroke:var(--soft)}
+.a{stroke:var(--a)}.b{stroke:var(--b)}path{fill:none;stroke-width:2;stroke-linejoin:round}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.45;padding:8px 11px;border-radius:7px;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:22px;font-size:15px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px}
+.cost{display:flex;flex-wrap:wrap;gap:8px 36px;align-items:end;margin-top:26px}.cost label{flex:1 1 300px;font-weight:500}.cost input{margin-top:6px}
+input{display:block;width:100%;height:44px;accent-color:var(--a)}
+.cost b{display:block;font-size:34px;line-height:1.1;font-weight:800}
+.cost div{flex:0 0 210px;color:var(--soft);font-size:15px}.cost b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin-top:26px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 10px 12px 0;text-align:right;border-top:1px solid var(--line)}th{border:0;font-weight:500;font-size:14px;line-height:1.3;color:var(--soft);vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}td:nth-child(2){font-weight:700}
+ul{padding-left:20px;margin-top:16px;max-width:700px;color:var(--soft)}li+li{margin-top:9px}
+footer{font-size:15px;border-top:1px solid var(--line)}footer p+p{margin-top:8px}
+@media(max-width:560px){#years .end{font-size:12px}th,td{font-size:14px;padding-right:6px}th{font-size:12px}}
+</style>
+</head>
+<body>
+<section><div class="wrap">
+<h1>Same trades. <span class="keep">$43.7 million,</span> <span class="keep">or $12,660.</span></h1>
+<p>A gap fade bets that a stock which jumps overnight will drift back by the close. These lines are the same <strong><span id="n"></span> trades in AMD</strong>, starting with $100,000 and risking 2% each time.</p>
+<p>On <strong><span id="u"></span> of those days</strong> the price touched both the profit target and the stop. Daily prices don't say which came first. Assume the profit did and you get rich. Assume the loss did and you're nearly wiped out.</p>
+<div class="chart" id="old" role="img" aria-label="Two account balances from 2013 to 2018. Profit first ends at $43.7 million; loss first ends at $12,660."></div>
+</div></section>
+
+<section><div class="wrap">
+<h2>The best-looking version needs cheap trades</h2>
+<p>From here on, unclear days always count as losses, and no stock gets more than a tenth of the account. This version trades gaps of 2% to 5% across <span id="s"></span> stocks: <span id="m"></span> trades. It was picked with hindsight, and it still stops making money at about <strong><span id="even"></span> a side</strong>.</p>
+<div class="cost">
+<label for="cost">Cost to get in, and again to get out<input id="cost" type="range" min="0" max="20" step="1" value="5"></label>
+<div><b id="cv"></b>of each position, per side</div>
+<div><b id="end"></b>from $100,000</div>
+</div>
+<div class="chart" id="curve" role="img" aria-label="Account balance at the chosen trading cost"></div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Most of the profit came early</h2>
+<p>Average result per trade before costs, in hundredths of a percent. Buying gaps down paid well in 2013 and 2014, then mostly stopped.</p>
+<div class="key"><span><i style="background:var(--a)"></i>Buying gaps down</span><span><i style="background:var(--b)"></i>Shorting gaps up</span></div>
+<div class="chart" id="years" role="img" aria-label="Average trade by year for buys and shorts"></div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Pick the rules fairly and 0.1% a side sinks it</h2>
+<p>Every six months, the best of 99 rule sets over the past two years is chosen, then traded on the next six months. These are only the results on days the choice had never seen.</p>
+<table><thead><tr><th>Cost per side</th><th>Return a year</th><th>Worst drop</th><th>Sharpe ratio</th><th>Rule sets that made money</th></tr></thead><tbody id="t"></tbody></table>
+</div></section>
+
+<section><div class="wrap">
+<h2>What this still gets wrong</h2>
+<ul>
+<li><strong>It flatters the strategy.</strong> The stocks are the ones in the S&amp;P 500 at the end, so companies that collapsed or were dropped are missing. That helps anyone who buys the dips.</li>
+<li><strong>The opening price is hard to get.</strong> You only know the gap once the market opens, and by then the price has moved. Real fills would be worse.</li>
+<li><strong>Shorting isn't free.</strong> Borrowing fees aren't counted, and some stocks can't be borrowed.</li>
+<li><strong>The data ends in early 2018.</strong> It says nothing about markets since then.</li>
+</ul>
+<p style="margin-top:22px">The first three all push the same way, so the true result is probably worse than shown here.</p>
+</div></section>
+
+<footer><div>
+<p>Built by Abdullah Jeffers. <a href="https://github.com/jeffers97/gap-fade">Code, tests and the paper-trading bot</a>. Prices from the <a href="https://github.com/plotly/datasets">Plotly sample datasets</a>.</p>
+<p>A research project, not financial advice.</p>
+</div></footer>
+<script type="module">
+const r = await (await fetch("results.json")).json();
+const $ = (id) => document.getElementById(id);
+const count = (v) => v.toLocaleString("en-US");
+const money = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(v >= 1e7 ? 1 : 2)} million` : `$${count(Math.round(v / 10) * 10)}`);
+const short = (v) => (v >= 1e6 ? `$${v / 1e6}M` : v >= 1000 ? `$${v / 1000}k` : `$${v}`);
+const percent = (v) => `${v < 0 ? "−" : "+"}${Math.abs(v * 100).toFixed(1)}%`;
+
+$("n").textContent = count(r.old.trades);
+$("u").textContent = r.old.unclear;
+$("s").textContent = r.stocks;
+$("m").textContent = count(r.best.trades);
+const endingAt = (cost) => r.best.gross.reduce((v, g, i) => v * (1 + g - 2 * cost * r.best.invested[i]), 1e5);
+let even = 0;
+while (endingAt(even + 1e-5) > 1e5) even += 1e-5;
+$("even").textContent = `${(even * 100).toFixed(2)}%`;
+for (const c of r.costs) {
+  const row = $("t").insertRow();
+  for (const v of [`${(c.cost * 100).toFixed(3)}%`, percent(c.annual_return), percent(c.worst_drop), c.sharpe.toFixed(2).replace("-", "−"), `${c.rules_that_made_money} of ${c.rules}`]) row.insertCell().textContent = v;
+}
+
+/** Account balances on a log scale. Each line is {name, color, values}; pointing shows the values that day. */
+function balances(box, dates, lines, height) {
+  const width = box.clientWidth, narrow = width < 560;
+  const left = 46, right = narrow ? 8 : 150, top = 34, bottom = 28;
+  const all = lines.flatMap((l) => l.values);
+  const lo = Math.log10(Math.min(...all)), hi = Math.log10(Math.max(...all));
+  const first = Date.parse(dates[0]), span = Date.parse(dates.at(-1)) - first;
+  const x = (i) => left + ((Date.parse(dates[i]) - first) / span) * (width - left - right);
+  const y = (v) => top + ((hi - Math.log10(v)) / (hi - lo)) * (height - top - bottom);
+  const steps = hi - lo > 1.5 ? [1] : [1, 2, 5];
+  const ticks = [3, 4, 5, 6, 7].flatMap((p) => steps.map((s) => s * 10 ** p)).filter((v) => Math.log10(v) >= lo && Math.log10(v) <= hi);
+  const years = [...new Set(dates.map((d) => d.slice(0, 4)))].slice(1);
+  box.innerHTML = `<svg height="${height}">
+    ${ticks.map((v) => `<line class="${v === 1e5 ? "zero" : "grid"}" x1="${left}" x2="${width - right}" y1="${y(v)}" y2="${y(v)}"/><text x="${left - 8}" y="${y(v) + 4}" text-anchor="end">${short(v)}</text>`).join("")}
+    ${years.map((t) => { const i = dates.findIndex((d) => d.startsWith(t)); return x(i) > width - right - 20 ? "" : `<text x="${x(i)}" y="${height - 6}" text-anchor="middle">${t}</text>`; }).join("")}
+    ${lines.map((l) => `<path class="${l.color}" d="M${l.values.map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("L")}"/>`).join("")}
+    ${lines.map((l) => { if (narrow && lines.length === 1) return ""; const v = l.values.at(-1); return `<text class="end" x="${narrow ? width - right : x(dates.length - 1) + 10}" y="${y(v) + (narrow ? (y(v) > 60 ? -52 : -24) : 0)}" text-anchor="${narrow ? "end" : "start"}">${money(v)}</text><text x="${narrow ? width - right : x(dates.length - 1) + 10}" y="${y(v) + (narrow ? (y(v) > 60 ? -36 : -8) : 18)}" text-anchor="${narrow ? "end" : "start"}">${l.name}</text>`; }).join("")}
+    <line class="zero" id="${box.id}-at" y1="${top}" y2="${height - bottom}" hidden/></svg><div class="tip" hidden></div>`;
+  const tip = box.querySelector(".tip"), at = $(`${box.id}-at`);
+  box.onpointermove = (e) => {
+    const time = first + ((e.clientX - box.getBoundingClientRect().left - left) / (width - left - right)) * span;
+    let i = dates.findIndex((d) => Date.parse(d) >= time);
+    if (i < 0) i = dates.length - 1;
+    tip.innerHTML = `${dates[i]}<br>${lines.map((l) => `${l.name}: <b>${money(l.values[i])}</b>`).join("<br>")}`;
+    tip.hidden = false;
+    at.removeAttribute("hidden");
+    at.setAttribute("x1", x(i));
+    at.setAttribute("x2", x(i));
+    tip.style.left = `${Math.max(0, Math.min(width - tip.offsetWidth, x(i) + (x(i) > width / 2 ? -tip.offsetWidth - 12 : 12)))}px`;
+  };
+  box.onpointerleave = () => { tip.hidden = true; at.setAttribute("hidden", ""); };
+}
+
+function drawOld() {
+  const line = (name, color, values) => ({ name, color, values: values.map((v) => v * 1e5) });
+  balances($("old"), r.old.dates, [line("Profit came first", "b", r.old.target_first), line("Loss came first", "a", r.old.stop_first)], 420);
+}
+
+function drawCurve() {
+  const cost = $("cost").value / 1e4;
+  let v = 1e5;
+  const values = r.best.gross.map((g, i) => (v *= 1 + g - 2 * cost * r.best.invested[i]));
+  $("cv").textContent = `${(cost * 100).toFixed(2)}%`;
+  $("end").textContent = money(v);
+  $("cost").setAttribute("aria-valuetext", `${(cost * 100).toFixed(2)} percent, ending at ${money(v)}`);
+  balances($("curve"), r.best.dates, [{ name: `at ${(cost * 100).toFixed(2)}% a side`, color: "a", values }], 340);
+}
+
+function drawYears() {
+  const box = $("years"), width = box.clientWidth, height = 300, top = 24, bottom = 30;
+  const rows = r.best.years, all = rows.flatMap((d) => [d.buys, d.shorts]);
+  const hi = Math.max(...all), lo = Math.min(0, ...all);
+  const y = (v) => top + ((hi - v) / (hi - lo)) * (height - top - bottom - 16);
+  const slot = width / rows.length, bar = Math.min(46, slot * 0.4);
+  box.innerHTML = `<svg height="${height}">${rows.map((d, i) => {
+    const mid = slot * (i + 0.5);
+    const one = (v, left, color) => `<rect x="${left}" y="${Math.min(y(v), y(0))}" width="${bar}" height="${Math.abs(y(v) - y(0))}" rx="3" style="fill:var(--${color})"/><text class="end" x="${left + bar / 2}" y="${v < 0 ? y(v) + 17 : y(v) - 7}" text-anchor="middle">${String(v).replace("-", "−")}</text>`;
+    return one(d.buys, mid - bar - 1, "a") + one(d.shorts, mid + 1, "b") + `<text x="${mid}" y="${height - 6}" text-anchor="middle">${d.year}</text>`;
+  }).join("")}<line class="zero" x1="0" x2="${width}" y1="${y(0)}" y2="${y(0)}"/></svg>`;
+}
+
+const draw = () => { drawOld(); drawCurve(); drawYears(); };
+$("cost").oninput = drawCurve;
+let width = 0;
+new ResizeObserver(() => { if (innerWidth !== width) { width = innerWidth; draw(); } }).observe(document.body);
+</script>
+</body>
+</html>

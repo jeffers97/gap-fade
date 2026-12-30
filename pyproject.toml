@@ -1,0 +1,17 @@
+[project]
+name = "gapfade"
+version = "1.0.0"
+description = "An honest backtest of the gap-fade strategy, and a paper-trading bot built on the same rules"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2", "pandas>=2.2"]
+
+[project.optional-dependencies]
+bot = ["alpaca-py>=0.40"]
+test = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["gapfade"]
